@@ -4,11 +4,7 @@ from typing import Any
 
 import jwt
 
-
 def verify(token: str, secret: str | None = None) -> dict[str, Any]:
-    """
-    验证 JWT 的有效性
-    """
     alg = json.loads(base64.b64decode(token.split(".")[0].encode())).get("alg")
     if alg == "none":
         return jwt.decode(token, options={"verify_signature": False})

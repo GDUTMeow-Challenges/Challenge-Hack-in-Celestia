@@ -4,6 +4,9 @@
 
 这一世，瓦学妹找到你，给了你一条连往天空岛的链路，你能够找到法大王藏在天空岛的线索吗？
 
+> - Username: `ronova`
+> - Password: `R0nOv@`
+
 > 难度: Expert
 
 > 出题人: Luminoria

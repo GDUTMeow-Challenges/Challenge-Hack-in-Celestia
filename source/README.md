@@ -1,9 +1,9 @@
 # 天空岛的监测终端
 
-众所周知，由于法大王如泥酣眠，天空岛现在监测机制非常人机，但我们的瓦学妹还是被做了局（女皇的智慧这块）
+## 构建说明
 
-这一世，瓦学妹找到你，给了你一条连往天空岛的链路，你能够找到法大王藏在天空岛的线索吗？
+直接 Docker build 即可
 
-> 难度: Expert
-
-> 出题人: Luminoria
+```bash
+docker buildx build --platform linux/amd64 -t hack-in-celestia .
+```
