@@ -8,10 +8,7 @@
   <div>
     <p class="eyebrow">{{ m.diamond() }} SYSTEM ROUTES · /page/*</p>
     <h1 class="display">系统路由</h1>
-    <p class="section-head__lede">
-      在 <code>/page</code> 下挂载新的页面。页面正文支持模板变量：
-      <code>nickname</code>、<code>page_title</code>、<code>now</code>。
-    </p>
+    <p class="section-head__lede">在 <code>/page</code> 下挂载新的功能页面</p>
   </div>
   <a class="btn btn--ghost btn--sm" href="/"><span>返回终端</span></a>
 </section>
@@ -41,6 +38,8 @@
 
       <button class="btn btn--primary" type="submit"><span>挂载页面</span></button>
     </form>
+
+    <p class="panel__note">由于终端长期缺少人员维护，部分功能暂不可用。</p>
   </section>
 
   <section class="panel">
@@ -56,7 +55,10 @@
               <a href="/page/{{ p.slug }}"><strong>{{ p.title }}</strong></a>
               <em>/page/{{ p.slug }} · {{ p.updated_at }}</em>
             </div>
-            <button class="iconbtn iconbtn--danger" type="button" data-delete="{{ p.slug }}" title="卸载">×</button>
+            <div class="pagelist__actions">
+              <button class="iconbtn iconbtn--edit" type="button" data-edit="{{ p.slug }}" title="载入编辑">✎</button>
+              <button class="iconbtn iconbtn--danger" type="button" data-delete="{{ p.slug }}" title="卸载">×</button>
+            </div>
           </li>
         {% endfor %}
       </ul>

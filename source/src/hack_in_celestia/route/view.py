@@ -1,7 +1,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from hack_in_celestia.context import local_now
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Response
@@ -99,7 +99,7 @@ def page_detail(
             page=page,
             nickname=user.profile.nickname,
             page_title=page["title"],
-            now=datetime.now(),
+            now=local_now(),
         )
     except Exception:
         content = ""

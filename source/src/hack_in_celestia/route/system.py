@@ -1,7 +1,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from hack_in_celestia.context import local_now
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse
@@ -38,6 +38,17 @@ def list_pages(
         "data": {"pages": [_summary(p) for p in sorted(pages.values(), key=lambda p: p["slug"])]},
     }
 
+@router.get("/pages/{slug}")
+def get_page(
+    slug: str,
+    request: Request,
+    _: User = Depends(admin_user),
+) -> dict[str, object]:
+    page = _pages(request).get(slug)
+    if page is None:
+        raise HTTPException(status_code=404)
+    return {"code": 200, "message": "ok", "data": page}
+
 @router.post("/pages")
 def upsert_page(
     payload: PagePayload,
@@ -46,10 +57,13 @@ def upsert_page(
 ) -> JSONResponse:
     hit = forbidden_hit(payload.body)
     if hit is not None:
-        return JSONResponse({"code": 400, "message": "模板中包含被禁用的内容"}, status_code=400)
+        return JSONResponse(
+            {"code": 400, "message": "由于缺少人员维护，部分功能暂不可用。"},
+            status_code=400,
+        )
 
     pages = _pages(request)
-    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    now = local_now().isoformat(timespec="seconds")
     pages[payload.slug] = {
         "slug": payload.slug,
         "title": payload.title,

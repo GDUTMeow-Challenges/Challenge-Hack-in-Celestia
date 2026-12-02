@@ -31,6 +31,26 @@
     });
   }
 
+  document.querySelectorAll("[data-edit]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const slug = button.dataset.edit;
+      try {
+        const payload = await api("/api/system/pages/" + encodeURIComponent(slug));
+        const page = payload.data || {};
+        pageForm.querySelector("[name=slug]").value = page.slug || slug;
+        pageForm.querySelector("[name=title]").value = page.title || "";
+        pageForm.querySelector("[name=body]").value = page.body || "";
+        const submit = pageForm.querySelector("button[type=submit] span");
+        if (submit) submit.textContent = "保存修改";
+        pageForm.scrollIntoView({ behavior: "smooth", block: "center" });
+        pageForm.querySelector("[name=body]").focus();
+        toast("已载入 /page/" + slug + " 的页面模板", "ok");
+      } catch (err) {
+        toast(err.message, "error");
+      }
+    });
+  });
+
   document.querySelectorAll("[data-delete]").forEach((button) => {
     button.addEventListener("click", async () => {
       const slug = button.dataset.delete;

@@ -4,12 +4,13 @@
 {% import "_macros.html" as m %}
 
 {% block content %}
-<section class="section-head section-head--doc">
+<section class="section-head section-head--onart">
   <div>
     <p class="eyebrow">{{ m.diamond() }} /page/{{ page.slug }}</p>
     <h1 class="display">{{ page.title }}</h1>
     <p class="section-head__lede">
-      由 {{ page.author }} 挂载 · 更新于 {{ page.updated_at }}
+      由 {{ page.author }} 挂载 · 更新于
+      <time data-utc="{{ page.updated_at }}">{{ page.updated_at }}</time>
     </p>
   </div>
   <a class="btn btn--ghost btn--sm" href="/system">返回管理</a>

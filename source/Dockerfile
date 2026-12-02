@@ -5,7 +5,8 @@ WORKDIR /app
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
     PYTHONUNBUFFERED=1 \
-    PORT=8000
+    PORT=8000 \
+    FLAG=flag{INVALID_FLAG_CONTACT_ADMIN}
 
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
@@ -15,6 +16,9 @@ COPY src ./src
 COPY data ./data
 RUN uv sync --frozen --no-dev
 
+COPY entrypoint.sh ./
+RUN chmod +x entrypoint.sh
+
 EXPOSE 8000
 
-CMD ["uv", "run", "--frozen", "python", "-m", "hack_in_celestia"]
+ENTRYPOINT ["./entrypoint.sh"]
