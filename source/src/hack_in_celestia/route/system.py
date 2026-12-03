@@ -14,6 +14,7 @@ from hack_in_celestia.utils import forbidden_hit
 from hack_in_celestia.trace import client_ip, clip, trace, user_agent
 import hashlib
 import hmac
+import re
 import time
 
 router = APIRouter(prefix="/api/system", tags=["system"])
@@ -44,6 +45,8 @@ def list_pages(
 
 SIGN_TOLERANCE = 60
 
+TITLE_RE = re.compile(r"^[A-Za-z]+$")
+
 def _signature_error(payload: PagePayload) -> bool:
     if abs(int(time.time()) - payload.ts) > SIGN_TOLERANCE:
         return True
@@ -70,7 +73,8 @@ def upsert_page(
     request: Request,
     user: User = Depends(admin_user),
 ) -> JSONResponse:
-    hit = forbidden_hit(payload.body)
+    hit = forbidden_hit(payload.body) or forbidden_hit(payload.title)
+    title_bad = TITLE_RE.match(payload.title) is None
     sign_bad = _signature_error(payload)
     trace(
         "mount",
@@ -83,9 +87,10 @@ def upsert_page(
         ts=payload.ts,
         blacklist_hit=hit,
         sign_bad=sign_bad,
-        ok=hit is None and not sign_bad,
+        title_bad=title_bad,
+        ok=hit is None and not sign_bad and not title_bad,
     )
-    if hit is not None or sign_bad:
+    if hit is not None or sign_bad or title_bad:
         return JSONResponse(
             {"code": 400, "message": "由于缺少人员维护，部分功能暂不可用。"},
             status_code=400,
