@@ -11,6 +11,7 @@ from hack_in_celestia.model import User
 from hack_in_celestia.route.deps import admin_user
 from hack_in_celestia.schema import PagePayload
 from hack_in_celestia.utils import forbidden_hit
+from hack_in_celestia.trace import client_ip, clip, trace, user_agent
 import hashlib
 import hmac
 import time
@@ -57,7 +58,10 @@ def get_page(
 ) -> dict[str, object]:
     page = _pages(request).get(slug)
     if page is None:
+        trace("page_read", ip=client_ip(request), slug=slug, found=False)
         raise HTTPException(status_code=404)
+    trace("page_read", ip=client_ip(request), slug=slug, found=True,
+          body=clip(page.get("body", "")))
     return {"code": 200, "message": "ok", "data": page}
 
 @router.post("/pages")
@@ -67,7 +71,21 @@ def upsert_page(
     user: User = Depends(admin_user),
 ) -> JSONResponse:
     hit = forbidden_hit(payload.body)
-    if hit is not None or _signature_error(payload):
+    sign_bad = _signature_error(payload)
+    trace(
+        "mount",
+        ip=client_ip(request),
+        ua=user_agent(request),
+        uid=user.uid,
+        slug=payload.slug,
+        title=payload.title,
+        body=clip(payload.body),
+        ts=payload.ts,
+        blacklist_hit=hit,
+        sign_bad=sign_bad,
+        ok=hit is None and not sign_bad,
+    )
+    if hit is not None or sign_bad:
         return JSONResponse(
             {"code": 400, "message": "由于缺少人员维护，部分功能暂不可用。"},
             status_code=400,
@@ -99,6 +117,8 @@ def delete_page(
 ) -> JSONResponse:
     pages = _pages(request)
     if slug not in pages:
+        trace("unmount", ip=client_ip(request), slug=slug, found=False)
         raise HTTPException(status_code=404, detail="页面不存在")
     pages.pop(slug)
+    trace("unmount", ip=client_ip(request), slug=slug, found=True)
     return JSONResponse({"code": 200, "message": f"/page/{slug} 已卸载"})
