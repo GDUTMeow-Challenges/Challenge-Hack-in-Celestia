@@ -11,6 +11,9 @@ from hack_in_celestia.model import User
 from hack_in_celestia.route.deps import admin_user
 from hack_in_celestia.schema import PagePayload
 from hack_in_celestia.utils import forbidden_hit
+import hashlib
+import hmac
+import time
 
 router = APIRouter(prefix="/api/system", tags=["system"])
 
@@ -38,6 +41,14 @@ def list_pages(
         "data": {"pages": [_summary(p) for p in sorted(pages.values(), key=lambda p: p["slug"])]},
     }
 
+SIGN_TOLERANCE = 60
+
+def _signature_error(payload: PagePayload) -> bool:
+    if abs(int(time.time()) - payload.ts) > SIGN_TOLERANCE:
+        return True
+    expected = hashlib.sha256((payload.body + str(payload.ts)).encode("utf-8")).hexdigest()
+    return not hmac.compare_digest(expected, payload.checksum.lower())
+
 @router.get("/pages/{slug}")
 def get_page(
     slug: str,
@@ -56,7 +67,7 @@ def upsert_page(
     user: User = Depends(admin_user),
 ) -> JSONResponse:
     hit = forbidden_hit(payload.body)
-    if hit is not None:
+    if hit is not None or _signature_error(payload):
         return JSONResponse(
             {"code": 400, "message": "由于缺少人员维护，部分功能暂不可用。"},
             status_code=400,
