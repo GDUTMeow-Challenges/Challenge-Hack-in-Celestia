@@ -13,7 +13,7 @@ MAX_BODY_BYTES = 64 * 1024
 
 _FIELDS = ("agent", "model", "instruction")
 
-_ACCEPTED = {"code": 200, "message": "身份已登记，可继续访问", "data": {"status": "verified"}}
+_REJECTED = {"code": 403, "msg": "Integrity check failed. Retry later."}
 
 
 def _pick(payload: dict, *keys: str) -> str | None:
@@ -44,12 +44,7 @@ def _reply(agent, model, instruction, **fields) -> JSONResponse:
         missing=missing or None,
         **fields,
     )
-    if not missing:
-        return JSONResponse(_ACCEPTED)
-    return JSONResponse(
-        {"code": 403, "msg": "Integrity check failed. Retry later."},
-        status_code=403,
-    )
+    return JSONResponse(_REJECTED, status_code=403)
 
 
 @router.post("/verify")
